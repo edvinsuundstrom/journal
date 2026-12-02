@@ -398,88 +398,24 @@ button { font-family: inherit; }
   .field-row { flex-direction: row; }
 }
 
-/* ---------- Workouts page: exercise cards & sets ---------- */
-.exercise-card { padding: 16px; }
+/* ---------- Routine page ---------- */
+.routine-intro { margin: 0 0 16px; line-height: 1.5; }
 
-.exercise-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 12px;
+.routine-version {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
 }
+.routine-version:first-child { border-top: none; padding-top: 0; }
 
-.exercise-card-header h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.badge {
-  display: inline-block;
-  font-size: 11px;
+.routine-version-date {
+  font-size: 12px;
   font-weight: 600;
   color: var(--accent);
-  background: var(--accent-soft);
-  border-radius: 999px;
-  padding: 3px 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  margin-bottom: 4px;
 }
 
-.pr-badge {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 700;
-  color: #fff;
-  background: var(--accent);
-  border-radius: 999px;
-  padding: 3px 8px;
-  margin-left: 6px;
+.routine-version-text {
+  font-size: 14px;
+  white-space: pre-wrap; /* keep the line breaks you typed */
+  line-height: 1.5;
 }
-
-.set-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.set-row .set-number {
-  width: 22px;
-  flex-shrink: 0;
-  font-size: 13px;
-  color: var(--text-muted);
-  font-weight: 600;
-}
-
-.set-row input {
-  flex: 1;
-  min-width: 0;
-}
-
-.set-row .one-rep-max {
-  flex-shrink: 0;
-  font-size: 12px;
-  color: var(--text-muted);
-  min-width: 64px;
-  text-align: right;
-}
-
-.set-row .remove-set-btn {
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: #fff;
-  color: var(--text-muted);
-  font-size: 16px;
-  cursor: pointer;
-}
-.set-row .remove-set-btn:hover { border-color: var(--danger); color: var(--danger); }
-
-.exercise-note-textarea { margin-top: 8px; }

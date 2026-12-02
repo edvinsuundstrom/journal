@@ -34,6 +34,11 @@ create table if not exists public.journal_entries (
   wrist_pain numeric,
   other_pain text,
 
+  -- Workout summary for the day
+  workout_description text,
+  biking_minutes integer,
+  workout_strain numeric,
+
   -- Overall wellbeing
   work_hours numeric,
   school_hours numeric,
@@ -106,10 +111,18 @@ grant usage on schema public to anon, authenticated;
 grant select, insert, update, delete on public.journal_entries to anon, authenticated;
 
 -- ----------------------------------------------------------------------------
--- Migration: workout tracking moved to its own set of tables (see
--- supabase-schema-workouts.sql), so these two columns are no longer used by
--- the journal. If you already created the table before this change, run
--- just this block to drop them and match the current app.
+-- Migration: the old free-text "workout" column is replaced by
+-- "workout_description" (below). Safe to run even if it is already gone.
+-- (Note: workout_strain is intentionally NOT dropped any more; it is back as
+-- the "total workout strain of the day" slider.)
 -- ----------------------------------------------------------------------------
 alter table public.journal_entries drop column if exists workout;
-alter table public.journal_entries drop column if exists workout_strain;
+
+-- ----------------------------------------------------------------------------
+-- Migration: new journal fields (workout description, biking minutes, total
+-- workout strain). If your table already exists, run just this block — it is
+-- harmless to run more than once.
+-- ----------------------------------------------------------------------------
+alter table public.journal_entries add column if not exists workout_description text;
+alter table public.journal_entries add column if not exists biking_minutes integer;
+alter table public.journal_entries add column if not exists workout_strain numeric;

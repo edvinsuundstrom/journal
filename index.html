@@ -39,7 +39,7 @@
 
     <div class="tab-nav">
       <button type="button" class="tab-btn active" data-tab="journal-page">Journal</button>
-      <button type="button" class="tab-btn" data-tab="workouts-page">Workouts</button>
+      <button type="button" class="tab-btn" data-tab="routine-page">Routine</button>
     </div>
   </header>
 
@@ -128,8 +128,18 @@
       </div>
 
       <div class="field">
-        <label for="exercises-done-input">Exercises done</label>
-        <textarea id="exercises-done-input" rows="2"></textarea>
+        <label for="workout-description-input">Workout of the day <span class="hint">(describe the "normal" workout(s) in words)</span></label>
+        <textarea id="workout-description-input" rows="2"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="biking-minutes-input">Biking <span class="hint">(total minutes)</span></label>
+        <input type="number" id="biking-minutes-input" min="0" step="1" inputmode="numeric" placeholder="e.g. 30" />
+      </div>
+
+      <div class="field">
+        <label for="exercises-done-input">Exercises done <span class="hint">(pre-filled from your standard routine)</span></label>
+        <textarea id="exercises-done-input" rows="3"></textarea>
       </div>
 
       <div class="field">
@@ -181,6 +191,11 @@
         <input type="range" class="slider" id="mood_during_day-slider" data-field="mood_during_day" min="0" max="10" step="1" value="0" />
       </div>
 
+      <div class="field">
+        <label>Total workout strain of the day <span class="slider-value" id="workout_strain-value">–</span></label>
+        <input type="range" class="slider" id="workout_strain-slider" data-field="workout_strain" min="0" max="10" step="1" value="0" />
+      </div>
+
       <div class="section-save-row">
         <button type="button" class="btn-secondary section-save-btn">Save section</button>
         <span class="section-save-status muted small"></span>
@@ -230,77 +245,36 @@
     </section>
   </main>
 
-  <!-- ===================== WORKOUTS PAGE ===================== -->
-  <div id="workouts-page" class="page" hidden>
-    <div class="date-nav">
-      <button id="w-prev-day" class="btn-icon" aria-label="Previous day">‹</button>
-      <input type="date" id="w-date-input" />
-      <button id="w-next-day" class="btn-icon" aria-label="Next day">›</button>
-      <button id="w-today-btn" class="btn-text">Today</button>
-    </div>
-    <p id="session-status" class="muted small"></p>
-
-    <!-- Add exercise -->
+  <!-- ===================== ROUTINE PAGE ===================== -->
+  <div id="routine-page" class="page" hidden>
     <section class="card">
-      <h2>Add exercise</h2>
+      <h2>Standard routine</h2>
+      <p class="muted small routine-intro">
+        Write your current standard routine in words. It pre-fills the
+        "Exercises done" field on the Journal page for new days, where you can
+        still edit it. Each time you change it, the old version is kept in the
+        history below.
+      </p>
 
       <div class="field">
-        <label for="exercise-name-input">Exercise</label>
-        <input type="text" id="exercise-name-input" list="exercise-options" placeholder="e.g. Bench press" autocomplete="off" />
-        <datalist id="exercise-options"></datalist>
+        <label for="routine-text-input">Current routine</label>
+        <textarea id="routine-text-input" rows="8" placeholder="e.g. 3x10 squats, 3x12 leg press, 15 min bike…"></textarea>
       </div>
 
       <div class="field">
-        <label>Tracking type</label>
-        <div class="pill-group" id="tracking-type-group" data-field="tracking_type">
-          <button type="button" class="pill" data-value="reps">Reps</button>
-          <button type="button" class="pill" data-value="weight_reps">Weight + reps</button>
-          <button type="button" class="pill" data-value="time">Time</button>
-          <button type="button" class="pill" data-value="weight_time">Weight + time</button>
-        </div>
+        <label for="routine-effective-date">In effect from</label>
+        <input type="date" id="routine-effective-date" />
       </div>
 
-      <button type="button" id="add-exercise-btn" class="btn-primary full-width">Add exercise to session</button>
-      <p id="add-exercise-status" class="muted small"></p>
+      <div class="section-save-row">
+        <button type="button" id="routine-save-btn" class="btn-primary">Save routine</button>
+        <span id="routine-status" class="muted small"></span>
+      </div>
     </section>
 
-    <!-- Exercises added to this session render here -->
-    <div id="session-exercises-list"></div>
-
-    <!-- Session categories -->
     <section class="card">
-      <h2>Session categories <span class="hint">(optional — select all that apply, any time)</span></h2>
-      <div class="field">
-        <div class="pill-group multi-select" id="session-categories-group">
-          <button type="button" class="pill" data-value="cardio">Cardio</button>
-          <button type="button" class="pill" data-value="quad">Quad</button>
-          <button type="button" class="pill" data-value="hamstring">Hamstring</button>
-          <button type="button" class="pill" data-value="calf">Calf</button>
-          <button type="button" class="pill" data-value="back">Back</button>
-          <button type="button" class="pill" data-value="bicep">Bicep</button>
-          <button type="button" class="pill" data-value="tricep">Tricep</button>
-          <button type="button" class="pill" data-value="chest">Chest</button>
-          <button type="button" class="pill" data-value="core">Core</button>
-        </div>
-      </div>
-      <p id="category-status" class="muted small"></p>
-    </section>
-
-    <!-- Export -->
-    <section class="card">
-      <h2>Export workouts</h2>
-      <div class="field-row">
-        <div class="field">
-          <label for="w-export-start">From</label>
-          <input type="date" id="w-export-start" />
-        </div>
-        <div class="field">
-          <label for="w-export-end">To</label>
-          <input type="date" id="w-export-end" />
-        </div>
-      </div>
-      <button type="button" id="w-export-btn" class="btn-secondary full-width">Download CSV</button>
-      <p id="w-export-status" class="muted small"></p>
+      <h2>Routine history</h2>
+      <div id="routine-history" class="routine-history"></div>
     </section>
   </div>
 </div>
@@ -308,6 +282,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
-<script src="workouts.js"></script>
+<script src="routine.js"></script>
 </body>
 </html>

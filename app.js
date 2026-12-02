@@ -62,6 +62,7 @@ const SLIDER_FIELDS = [
   "overall_physical_status",
   "overall_stress",
   "mood_during_day",
+  "workout_strain",
 ];
 
 // ---------------------------------------------------------------------------
@@ -129,10 +130,9 @@ async function enterApp(user) {
 
   await loadEntryForDate(currentDate);
 
-  // workouts.js defines this once it's loaded; it sets up the Workouts tab
-  // (exercise list, today's session, etc.) the first time you sign in.
-  if (typeof initWorkoutsPage === "function") {
-    initWorkoutsPage(user);
+  // routine.js defines this; it loads the Routine tab (current routine + history).
+  if (typeof initRoutinePage === "function") {
+    initRoutinePage(user);
   }
 }
 
@@ -224,6 +224,14 @@ async function loadEntryForDate(dateStr) {
   } else {
     resetForm();
     entryStatus.textContent = `No entry yet for ${formatDateLong(dateStr)} — fill in whatever you have`;
+
+    // New day: pre-write "Exercises done" with the standard routine that was
+    // in effect on this date (defined in routine.js). It's real, editable text.
+    const routine = typeof getRoutineForDate === "function" ? await getRoutineForDate(dateStr) : null;
+    if (routine && dateStr === currentDate) {
+      document.getElementById("exercises-done-input").value = routine;
+      entryStatus.textContent += " (exercises pre-filled from your standard routine)";
+    }
   }
   document.querySelectorAll(".section-save-status").forEach((el) => (el.textContent = ""));
 }
@@ -234,7 +242,7 @@ async function loadEntryForDate(dateStr) {
 // Clicking an already-active one clears the selection (useful since you may
 // not have an answer yet for every field every time you open the journal).
 // ---------------------------------------------------------------------------
-document.querySelectorAll(".pill-group:not(.multi-select)").forEach((group) => {
+document.querySelectorAll(".pill-group").forEach((group) => {
   group.addEventListener("click", (e) => {
     const btn = e.target.closest(".pill");
     if (!btn) return;
@@ -309,6 +317,8 @@ function collectFormData() {
   row.knee_status = emptyToNull(document.getElementById("knee-status-input").value);
   row.knee_issues = emptyToNull(document.getElementById("knee-issues-input").value);
   row.exercises_done = emptyToNull(document.getElementById("exercises-done-input").value);
+  row.workout_description = emptyToNull(document.getElementById("workout-description-input").value);
+  row.biking_minutes = emptyToNull(document.getElementById("biking-minutes-input").value, parseInt);
   row.exercise_note = emptyToNull(document.getElementById("exercise-note-input").value);
   row.other_pain = emptyToNull(document.getElementById("other-pain-input").value);
 
@@ -362,6 +372,8 @@ function populateForm(data) {
   document.getElementById("knee-status-input").value = data.knee_status ?? "";
   document.getElementById("knee-issues-input").value = data.knee_issues ?? "";
   document.getElementById("exercises-done-input").value = data.exercises_done ?? "";
+  document.getElementById("workout-description-input").value = data.workout_description ?? "";
+  document.getElementById("biking-minutes-input").value = data.biking_minutes ?? "";
   document.getElementById("exercise-note-input").value = data.exercise_note ?? "";
   document.getElementById("other-pain-input").value = data.other_pain ?? "";
 }
@@ -383,6 +395,8 @@ function resetForm() {
     "knee-status-input",
     "knee-issues-input",
     "exercises-done-input",
+    "workout-description-input",
+    "biking-minutes-input",
     "exercise-note-input",
     "other-pain-input",
   ].forEach((id) => (document.getElementById(id).value = ""));
@@ -461,6 +475,8 @@ const CSV_COLUMNS = [
   ["knee_status", "Knee status"],
   ["knee_issues", "Issues with knee"],
   ["rehab_done", "Rehab done as planned"],
+  ["workout_description", "Workout of the day"],
+  ["biking_minutes", "Biking (min)"],
   ["exercises_done", "Exercises done"],
   ["exercise_note", "Exercise note"],
   ["progress_last_week", "Progress since last week"],
@@ -472,6 +488,7 @@ const CSV_COLUMNS = [
   ["overall_physical_status", "Overall physical status"],
   ["overall_stress", "Overall stress"],
   ["mood_during_day", "Mood during the day"],
+  ["workout_strain", "Total workout strain"],
 ];
 
 exportBtn.addEventListener("click", async () => {
@@ -543,4 +560,5 @@ function downloadCSV(csvString, filename) {
 }
 
 // ---------------------------------------------------------------------------
-init();
+// Wait until every <script> has run (routine.js is loaded after this file).
+document.addEventListener("DOMContentLoaded", init);

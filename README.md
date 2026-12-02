@@ -1,10 +1,9 @@
 # Recovery Journal
 
 A small personal app with two tabs: a daily **Journal** for sleep, knee
-recovery, activity, and pain, and a **Workouts** tab for logging exercises,
-sets, and weights with automatic 1RM and personal-record tracking. Runs as a
-static site on GitHub Pages, with [Supabase](https://supabase.com) as the
-database.
+recovery, activity, and pain, and a **Routine** tab where you keep your
+standard routine (with a history of every change). Runs as a static site on
+GitHub Pages, with [Supabase](https://supabase.com) as the database.
 
 ## Concepts used in this project
 
@@ -36,13 +35,13 @@ you dive in:
 
 | File | Purpose |
 |---|---|
-| `index.html` | Page structure (login screen + Journal tab + Workouts tab) |
+| `index.html` | Page structure (login screen + Journal tab + Routine tab) |
 | `style.css` | Light theme, layout, responsive rules |
 | `app.js` | Journal logic: auth, loading/saving entries, CSV export, tab switching |
-| `workouts.js` | Workouts logic: exercise library, sessions, sets, 1RM, PRs, CSV export |
+| `routine.js` | Routine tab logic: standard routine, version history, journal pre-fill |
 | `config.js` | Where you paste your own Supabase URL + anon key |
 | `supabase-schema.sql` | Creates the `journal_entries` table and its security rules |
-| `supabase-schema-workouts.sql` | Creates the four workout tables and their security rules |
+| `supabase-schema-routine.sql` | Creates the `routine_versions` table (and has an optional cleanup of the old workout tables) |
 
 ## Setup, step by step
 
@@ -64,9 +63,8 @@ you dive in:
 4. Click **Run**. You should see "Success. No rows returned." This has
    created the `journal_entries` table along with its security rules.
 5. Click **New query** again, and repeat steps 3–4 with
-   `supabase-schema-workouts.sql`. This creates the four tables the
-   Workouts tab uses (`exercises`, `workout_sessions`, `session_exercises`,
-   `exercise_sets`).
+   `supabase-schema-routine.sql`. This creates the `routine_versions` table
+   the Routine tab uses.
 
 ### 3. Create your login (no public sign-up)
 
@@ -164,26 +162,16 @@ for quick access — it'll open full-screen like a regular app.
 - **Export**: pick a From/To date under "Export data" and click "Download
   CSV" to get a spreadsheet-ready file of everything in that range.
 
-**Workouts tab**
-- **Exercise library**: type a new exercise name once and it's remembered —
-  after that it autocompletes from a dropdown.
-- **One session per day**: like the journal, keyed on (user, date). A
-  session is created automatically the first time you add an exercise, or
-  the first time you set a category.
-- **Sets are individual rows**: each set auto-saves as you type (with a
-  short debounce so it doesn't save on every keystroke), and removing a set
-  deletes that row outright rather than leaving a blank one behind. An
-  exercise with zero sets left is removed from the session automatically.
-- **Prefill from last time**: adding an exercise you've logged before shows
-  your previous session's sets as gray placeholder text — type over a
-  field to change it, or leave it and click elsewhere to accept it as-is.
-- **1RM & PRs**: for "weight + reps" exercises, your estimated one-rep max
-  (Epley formula: `weight × (1 + reps/30)`) is shown live as you type, and
-  a 🏆 badge appears when a set is your best-ever 1RM for that exercise.
-- **Category**: optional, belongs to the whole session (not any one
-  exercise), and can be set any time — before, during, or after logging.
-- **Export**: same idea as the journal — pick a date range, download a CSV
-  with every set, exercise, and session.
+**Routine tab**
+- **Standard routine**: write it in words. Every time you change it, a new
+  version is saved with an "in effect from" date; old versions are never
+  overwritten, and the history is listed on the same page.
+- **Pre-fill**: on a day with no journal entry yet, the "Exercises done"
+  field on the Journal page is pre-filled with the routine that was in
+  effect on that date. It is ordinary text you can edit before saving.
+- **Workout fields on the Journal page**: "Workout of the day" (free text),
+  "Biking" (total minutes, whole number) and "Total workout strain of the
+  day" (0–10 slider, in the Overall wellbeing card).
 
 ## A note on security
 
@@ -206,19 +194,17 @@ worth keeping in mind:
 A few of the fields you listed didn't specify an exact input type or scale,
 so reasonable defaults were picked. All of these are quick to change if you
 want something different — the code is organized so each field's markup
-(`index.html`), styling (`style.css`), and logic (`app.js` / `workouts.js`)
+(`index.html`), styling (`style.css`), and logic (`app.js` / `routine.js`)
 can be edited on its own:
 
 - **Sleep quality**: a 1–5 scale (no scale was specified).
 - **Wrist pain**: a 0–10 slider, matching hamstring pain's scale.
 - **Knee status**: a short single-line text field; **Issues with knee**: a
   multi-line text area, for more detail.
-- **Workout tracking types**: limited to four combinations — reps, weight +
-  reps, time, and weight + time — covering most gym and bodyweight
-  exercises without an unwieldy number of choices.
-- **Session category options**: a fixed list (chest, back, legs, shoulders,
-  arms, core, cardio, full body, other). Easy to edit in the `<select>` in
-  `index.html` if you'd rather have different categories.
+- **Routine versions**: a new record is only added when the text actually
+  changed; two saves of identical text don't create duplicates.
+- **Pre-fill only applies to new days**: if a day already has a saved entry,
+  its "Exercises done" is left exactly as you saved it.
 
 ## Ideas for later (not built yet)
 
